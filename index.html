@@ -119,6 +119,15 @@ h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; white-space: now
 .sheet-x { width: 30px; height: 30px; border-radius: 50%; background: #FFF0F5; color: #C9406B; border: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .field { margin-bottom: 11px; }
 .field > span { display: block; font-size: 12px; font-weight: 800; color: #8A5B6B; margin-bottom: 6px; }
+.field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.field-head > span { display: block; font-size: 12px; font-weight: 800; color: #8A5B6B; }
+.dict-pill { display: inline-flex; align-items: center; gap: 4px; background: #FFE6EE; color: #C9406B; border: 0; border-radius: 99px; padding: 4px 11px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background .14s, color .14s, box-shadow .14s; }
+.dict-pill.on { background: #EC5E8B; color: #fff; box-shadow: 0 3px 10px rgba(227,76,124,.28); }
+.mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 12px; }
+.mode-row > span.mode-label { font-size: 11.5px; font-weight: 800; color: #8A5B6B; flex: 0 0 auto; }
+.mode-row .chips { flex: 0 0 auto; justify-content: flex-end; }
+.chip.sel { background: #EC5E8B; color: #fff; }
+.rec-extra { margin-top: 7px; display: flex; justify-content: flex-end; }
 .inp { width: 100%; border: 1.5px solid #FADCE6; background: #FFF9FB; border-radius: 14px; padding: 11px 13px; font-size: 14px; font-weight: 700; color: #362229; outline: none; font-family: inherit; }
 .inp:focus { border-color: #EC5E8B; background: #fff; box-shadow: 0 0 0 3px rgba(236,94,139,.10); }
 textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 400; }
@@ -219,6 +228,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     <span class="rec-note">눌러서 정지</span>
   </div>
   <div class="rec-text" id="recText">말씀하시면 글로 적어 드려요…</div>
+  <div class="rec-extra" id="recExtra" hidden><button class="chip" id="recToDict" type="button">🎤 받아쓰기만으로 전환</button></div>
 </div>
 
 <div class="fab-bar">
@@ -320,6 +330,9 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
   const LS_S = 'pbp.schedules.v1';
   const LS_M = 'pbp.memos.v1';
   const LS_SEEN = 'pbp.welcomed.v1';
+  const LS_MODE = 'pbp.recMode.v1'; // 'both' = 녹음 + 받아쓰기, 'dictation' = 받아쓰기만 (녹음 끔)
+  let recMode = 'both';
+  try { if (localStorage.getItem(LS_MODE) === 'dictation') recMode = 'dictation'; } catch (e) { }
 
   const state = { selected: todayISO(), schedules: [], memos: [] };
 
@@ -576,7 +589,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     $('#sheetWrap').hidden = false;
     $('#sheet').scrollTop = 0;
   }
-  function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; sheetKind = null; }
+  function closeSheet() { stopSheetDictation(true); $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; sheetKind = null; }
   $$('[data-close]').forEach(el => el.addEventListener('click', closeSheet));
   document.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) closeSheet();
@@ -707,6 +720,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     return t.length > 16 ? t.slice(0, 16) + '…' : t;
   }
   function openMemoSheet(opts) {
+    if (dict.on) stopSheetDictation(true);
     const m = opts && opts.id ? state.memos.find(x => x.id === opts.id) : null;
     const d = (opts && opts.draft) || m || {};
     pendingBlob = (opts && opts.draft && opts.draft.blob) || null;
@@ -728,7 +742,12 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
           '</div>'
         : '<div class="sheet-note">🎙️ 녹음 없이 글만 저장되는 메모예요.</div>') +
       '<label class="field"><span>제목</span><input class="inp" id="m-title" type="text" maxlength="60" value="' + esc(m ? m.title : (d.title || autoTitle(d.text))) + '"></label>' +
-      '<label class="field"><span>받아쓴 내용</span><textarea class="inp" id="m-text" maxlength="2000" placeholder="말한 내용이 여기에 적혀요. 직접 고쳐도 돼요.">' + esc(m ? m.text : (d.text || '')) + '</textarea></label>' +
+      '<div class="field"><div class="field-head"><span>받아쓴 내용</span><button class="dict-pill" id="m-dict" type="button" aria-pressed="false">🎤 말로 받아쓰기</button></div>' +
+      '<textarea class="inp" id="m-text" maxlength="2000" placeholder="말한 내용이 여기에 적혀요. 직접 고쳐도 돼요.">' + esc(m ? m.text : (d.text || '')) + '</textarea></div>' +
+      '<div class="mode-row"><span class="mode-label">녹음 방식</span><span class="chips">' +
+      '<button class="chip' + (recMode === 'both' ? ' sel' : '') + '" data-recmode="both" type="button">녹음 + 받아쓰기</button>' +
+      '<button class="chip' + (recMode === 'dictation' ? ' sel' : '') + '" data-recmode="dictation" type="button">받아쓰기만 (녹음 끔)</button>' +
+      '</span></div>' +
       '<div class="row2">' +
       '<label class="field"><span>메모 날짜</span><input class="inp" id="m-date" type="date" value="' + esc(m ? m.date : (d.date || todayISO())) + '"></label>' +
       '<label class="field"><span>알림 날짜</span><input class="inp" id="m-adate" type="date" value="' + esc(alarmDate) + '"></label>' +
@@ -763,6 +782,16 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     });
     const qc = $('#m-clear');
     if (qc) qc.addEventListener('click', () => { $('#m-atime').value = ''; });
+
+    // 받아쓰기만 단독 버튼 (MediaRecorder 없이 SpeechRecognition만) + 녹음 방식 선택
+    const dictBtn = $('#m-dict');
+    if (dictBtn) dictBtn.addEventListener('click', () => toggleSheetDictation());
+    $$('[data-recmode]', $('#sheet')).forEach(b => b.addEventListener('click', () => {
+      setRecMode(b.dataset.recmode, { toast: true });
+    }));
+    const mta = $('#m-text');
+    if (mta) mta.addEventListener('input', () => { if (dict.on) dict.base = mta.value.replace(/\s+$/, ''); });
+
     const prev = $('#m-preview');
     if (prev) prev.addEventListener('click', async () => {
       if (isNew) { openPreview(pendingBlob, prev, dur); return; }
@@ -781,6 +810,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     });
 
     $('#m-save').addEventListener('click', async () => {
+      if (dict.on) stopSheetDictation(true);
       const title = $('#m-title').value.trim() || autoTitle($('#m-text').value);
       const text = $('#m-text').value.trim();
       const date = $('#m-date').value || todayISO();
@@ -869,8 +899,89 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
   });
 
   /* ================= recording ================= */
-  const rec = { active: false, starting: false, startedAt: 0, mr: null, chunks: [], stream: null, sr: null, transcript: '', interim: '', timer: null, mime: '', srOk: false };
+  const rec = { active: false, starting: false, startedAt: 0, mr: null, chunks: [], stream: null, sr: null, transcript: '', interim: '', timer: null, mime: '', srOk: false, srError: '', fatalSr: false, audioCaptureNotified: false, micDeniedNotified: false };
   const MIMES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  function srCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+
+  /* ---------- 녹음 방식: 'both' 녹음 + 받아쓰기 / 'dictation' 받아쓰기만 (녹음 끔) ---------- */
+  function syncModeChips() {
+    $$('[data-recmode]').forEach(b => b.classList.toggle('sel', b.dataset.recmode === recMode));
+  }
+  function syncRecBarExtra() {
+    const el = $('#recExtra');
+    if (!el) return;
+    el.hidden = !(rec.active && recMode === 'both');
+  }
+  function setRecMode(m, opts) {
+    recMode = m === 'dictation' ? 'dictation' : 'both';
+    try { localStorage.setItem(LS_MODE, recMode); } catch (e) { }
+    syncModeChips();
+    syncRecBarExtra();
+    if (opts && opts.toast) toast(recMode === 'dictation' ? "'받아쓰기만' 모드로 바꿨어요 (녹음 파일은 저장 안 됨)" : "'녹음 + 받아쓰기' 모드로 바꿨어요");
+  }
+
+  /* ---------- 시트 안 단독 받아쓰기 (MediaRecorder 없이 SpeechRecognition만) ---------- */
+  const dict = { sr: null, on: false, base: '', fatal: false, lastError: '' };
+  function updateDictBtn() {
+    const b = $('#m-dict');
+    if (!b) return;
+    b.classList.toggle('on', dict.on);
+    b.innerHTML = dict.on ? '⏹ 받아쓰기 정지' : '🎤 말로 받아쓰기';
+    b.setAttribute('aria-pressed', dict.on ? 'true' : 'false');
+  }
+  function dictErrMsg(code) {
+    if (code === 'audio-capture') return '마이크를 쓰는 앱이 있어 받아쓰기를 켤 수 없어요. 잠시 뒤 다시 눌러 주세요';
+    if (code === 'not-allowed' || code === 'service-not-allowed') return '받아쓰기 마이크 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요';
+    if (code === 'network') return '받아쓰기 연결이 잠시 끊겼어요. 다시 눌러 주세요';
+    return '받아쓰기를 켤 수 없어요. 다시 눌러 주세요';
+  }
+  function startSheetDictation() {
+    const ta = $('#m-text');
+    if (!ta) return;
+    const SR = srCtor();
+    if (!SR) { toast('이 브라우저는 말로 받아쓰기를 지원하지 않아요. 직접 적어 주세요'); return; }
+    dict.base = ta.value.replace(/\s+$/, '');
+    dict.fatal = false;
+    const sr = new SR();
+    sr.lang = 'ko-KR'; sr.continuous = true; sr.interimResults = true; sr.maxAlternatives = 1;
+    sr.onresult = ev => {
+      let fin = '', itm = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript;
+      }
+      if (fin) dict.base = (dict.base + ' ' + fin).replace(/\s+/g, ' ').trim();
+      const el = $('#m-text');
+      if (el) el.value = (dict.base + ' ' + itm).replace(/\s+/g, ' ').trim();
+    };
+    sr.onerror = ev => {
+      const code = (ev && ev.error) || '';
+      dict.lastError = code;
+      if (code === 'no-speech' || code === 'aborted') return;
+      if (code === 'audio-capture' || code === 'not-allowed' || code === 'service-not-allowed') dict.fatal = true;
+      toast(dictErrMsg(code));
+      if (dict.fatal) stopSheetDictation(true);
+    };
+    sr.onend = () => {
+      if (!dict.on || dict.fatal || dict.sr !== sr) return;
+      setTimeout(() => { try { if (dict.on && !dict.fatal && dict.sr === sr) sr.start(); } catch (e) { } }, 160);
+    };
+    dict.sr = sr;
+    try { sr.start(); } catch (e) { dict.sr = null; toast('받아쓰기를 켤 수 없어요. 다시 눌러 주세요'); return; }
+    dict.on = true;
+    updateDictBtn();
+    toast('🎤 듣고 있어요. 다 말했으면 다시 한 번 눌러 주세요');
+  }
+  function stopSheetDictation(silent) {
+    const was = dict.on;
+    dict.on = false;
+    const sr = dict.sr;
+    dict.sr = null;
+    if (sr) { try { sr.onend = null; sr.stop(); } catch (e) { } }
+    updateDictBtn();
+    if (was && !silent) toast('받아쓰기를 멈췄어요');
+  }
+  function toggleSheetDictation() { if (dict.on) stopSheetDictation(); else startSheetDictation(); }
 
   function pickMime() {
     if (!window.MediaRecorder) return '';
@@ -886,16 +997,19 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     b.setAttribute('aria-label', recording ? '녹음 정지' : '음성 메모 녹음');
     $('#fabTxt').textContent = recording ? '녹음 중 · 눌러서 정지' : '눌러서 음성 메모 시작';
     $('#fabSub').textContent = recording
-      ? (rec.srOk ? '실시간 받아쓰기 중…' : '녹음 중…')
+      ? (rec.mr ? (rec.srOk ? '실시간 받아쓰기 중…' : '녹음 중…') : '실시간 받아쓰기 중…')
       : '자동 받아쓰기 · 알람 · 일정 저장';
   }
   function tick() {
     const el = (performance.now() - rec.startedAt) / 1000;
     $('#recTime').textContent = fmtDur(el);
-    $('#fabSub').textContent = fmtDur(el) + (rec.srOk ? ' · 받아쓰는 중' : ' · 녹음 중');
+    const tag = rec.mr ? (rec.srOk ? ' · 받아쓰는 중' : ' · 녹음 중') : ' · 받아쓰는 중';
+    $('#fabSub').textContent = fmtDur(el) + tag;
   }
   function startSpeech() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SR = srCtor();
+    rec.srError = '';
+    rec.fatalSr = false;
     if (!SR) { rec.srOk = false; $('#recNote').textContent = '받아쓰기 미지원 (녹음만)'; return; }
     try {
       const sr = new SR();
@@ -913,17 +1027,37 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
       };
       sr.onerror = ev => {
         const code = (ev && ev.error) || '';
-        if (code === 'not-allowed' || code === 'service-not-allowed') { rec.srOk = false; $('#recNote').textContent = '받아쓰기 꺼짐'; }
-        else if (code === 'network') { if (rec.srOk) toast('이 브라우저에서는 받아쓰기가 잠시 꺼졌어요. 녹음은 계속돼요.'); rec.srOk = false; }
-        else if (code === 'no-speech' || code === 'aborted') { }
+        rec.srError = code;
+        if (code === 'audio-capture') {
+          rec.srOk = false; rec.fatalSr = true;
+          $('#recNote').textContent = '받아쓰기 불가 · 녹음은 계속';
+          syncRecBarExtra();
+          if (!rec.audioCaptureNotified) {
+            rec.audioCaptureNotified = true;
+            toast("이 기기에서는 녹음과 받아쓰기가 동시에 안 돼요. '받아쓰기만' 모드나 아래 '말로 받아쓰기' 버튼을 써 보세요!");
+          }
+        } else if (code === 'not-allowed' || code === 'service-not-allowed') {
+          rec.srOk = false; rec.fatalSr = true;
+          $('#recNote').textContent = '받아쓰기 꺼짐 · 녹음 중';
+          if (!rec.micDeniedNotified) { rec.micDeniedNotified = true; toast('받아쓰기 마이크 권한이 꺼져 있어요. 권한을 허용하면 글로 적어 드려요'); }
+        } else if (code === 'network') {
+          rec.srOk = false; rec.fatalSr = true;
+          $('#recNote').textContent = '받아쓰기 잠시 끊김 · 녹음 중';
+          toast('이 브라우저에서는 받아쓰기가 잠시 꺼졌어요. 녹음은 계속돼요.');
+        } else if (code === 'no-speech' || code === 'aborted') {
+          /* 조용히 다시 듣기 */
+        } else {
+          rec.srOk = false; rec.fatalSr = true;
+          $('#recNote').textContent = '받아쓰기 잠시 꺼짐 · 녹음 중';
+        }
       };
       sr.onend = () => {
-        if (rec.active && rec.sr) { try { sr.start(); } catch (e) { } }
+        if (rec.active && rec.sr === sr && !rec.fatalSr) { try { sr.start(); } catch (e) { } }
       };
-      sr.start();
       rec.sr = sr;
-      rec.srOk = true;
-    } catch (e) { rec.srOk = false; }
+      sr.start();
+      rec.srOk = !rec.fatalSr;
+    } catch (e) { rec.srOk = false; rec.srError = 'start-failed'; rec.sr = null; }
   }
   function stopSpeech() {
     if (!rec.sr) return;
@@ -933,8 +1067,32 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
 
   async function startRecording() {
     if (rec.active || rec.starting) return;
+    if (recMode === 'dictation') { beginDictationRecording(); return; }
     rec.starting = true;
     try { await beginRecording(); } finally { rec.starting = false; }
+  }
+
+  /* 받아쓰기만 모드: 마이크를 MediaRecorder로 잡지 않고 SpeechRecognition만 켠다 (안드로이드 마이크 충돌 회피) */
+  function beginDictationRecording() {
+    if (!srCtor()) {
+      toast('이 브라우저는 받아쓰기를 지원하지 않아요. 글 메모로 적어 둘게요');
+      openMemoSheet({ draft: { date: state.selected, text: '', duration: 0 } });
+      return;
+    }
+    rec.chunks = []; rec.transcript = ''; rec.interim = '';
+    rec.mr = null; rec.stream = null; rec.mime = '';
+    rec.srOk = false; rec.fatalSr = false;
+    rec.audioCaptureNotified = false; rec.micDeniedNotified = false;
+    rec.active = true;
+    rec.startedAt = performance.now();
+    $('#recBar').hidden = false;
+    $('#recText').textContent = '말씀하시면 글로 적어 드려요…';
+    $('#recNote').textContent = '받아쓰기만 (녹음 꺼짐)';
+    setFab(true);
+    rec.timer = setInterval(tick, 200);
+    startSpeech();
+    syncRecBarExtra();
+    haptic(14);
   }
 
   async function beginRecording() {
@@ -952,6 +1110,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
       return;
     }
     rec.chunks = []; rec.transcript = ''; rec.interim = ''; rec.stream = stream;
+    rec.fatalSr = false; rec.audioCaptureNotified = false; rec.micDeniedNotified = false;
     rec.mime = pickMime();
     try {
       rec.mr = rec.mime ? new MediaRecorder(stream, { mimeType: rec.mime }) : new MediaRecorder(stream);
@@ -973,8 +1132,27 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     setFab(true);
     rec.timer = setInterval(tick, 200);
     startSpeech();
+    syncRecBarExtra();
     haptic(14);
     ensureAudioCtx();
+  }
+
+  /* 녹음 중 한 번에 '받아쓰기만'으로 전환: 녹음을 멈추고 마이크를 놓아 준 뒤 받아쓰기만 계속 */
+  function switchToDictation() {
+    setRecMode('dictation');
+    if (!rec.active) { toast("'받아쓰기만' 모드로 바꿨어요 (녹음 파일은 저장 안 됨)"); return; }
+    const mr = rec.mr;
+    rec.mr = null;
+    if (mr) { try { mr.ondataavailable = null; if (mr.state !== 'inactive') mr.stop(); } catch (e) { } }
+    try { if (rec.stream) rec.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+    rec.stream = null; rec.chunks = [];
+    rec.fatalSr = false; rec.srError = '';
+    stopSpeech();
+    $('#recNote').textContent = '받아쓰기만 (녹음 꺼짐)';
+    const extra = $('#recExtra');
+    if (extra) extra.hidden = true;
+    setTimeout(() => { if (rec.active) startSpeech(); }, 220);
+    toast("'받아쓰기만' 모드로 바꿨어요. 녹음은 멈추고 받아쓰기만 해요");
   }
 
   function stopRecording() {
@@ -984,35 +1162,44 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     clearInterval(rec.timer);
     stopSpeech();
     $('#recBar').hidden = true;
+    const extra = $('#recExtra');
+    if (extra) extra.hidden = true;
     const mr = rec.mr;
+    const hadAudio = !!mr;
     const dur = (performance.now() - rec.startedAt) / 1000;
     const text = (rec.transcript + ' ' + rec.interim).replace(/\s+/g, ' ').trim();
-    const done = new Promise(resolve => {
-      if (!mr || mr.state === 'inactive') { resolve(); return; }
-      mr.addEventListener('stop', () => resolve(), { once: true });
-      try { mr.stop(); } catch (e) { resolve(); }
-    });
-    done.then(() => {
+    const finish = () => {
       try { if (rec.stream) rec.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
-      const type = (rec.mime || 'audio/webm').split(';')[0];
       let blob = null;
-      try { blob = rec.chunks.length ? new Blob(rec.chunks, { type: rec.mime || type }) : null; } catch (e) { blob = null; }
+      if (hadAudio) {
+        const type = (rec.mime || 'audio/webm').split(';')[0];
+        try { blob = rec.chunks.length ? new Blob(rec.chunks, { type: rec.mime || type }) : null; } catch (e) { blob = null; }
+        if (!blob || !blob.size) { toast('녹음이 비어 있어요'); }
+      }
       rec.chunks = []; rec.mr = null; rec.stream = null;
-      if (!blob || !blob.size) { toast('녹음이 비어 있어요'); }
-      const d = new Date();
       openMemoSheet({
         draft: {
-          title: autoTitle(text), text: text, date: todayISO(), duration: dur,
+          title: autoTitle(text), text: text, date: todayISO(), duration: hadAudio ? dur : 0,
           blob: (blob && blob.size) ? blob : null,
           alarmAt: ''
         }
       });
-      if (!text) toast('받아쓴 글이 없어요. 내용을 직접 적어 주세요');
+      if (!text) toast(hadAudio ? '받아쓴 글이 없어요. 내용을 직접 적어 주세요' : "받아쓴 글이 없어요. '말로 받아쓰기' 버튼을 눌러 보거나 직접 적어 주세요");
+    };
+    if (!hadAudio) { finish(); return; }
+    const done = new Promise(resolve => {
+      if (mr.state === 'inactive') { resolve(); return; }
+      mr.addEventListener('stop', () => resolve(), { once: true });
+      try { mr.stop(); } catch (e) { resolve(); }
     });
+    done.then(finish);
   }
 
   $('#micBtn').addEventListener('click', () => {
     if (rec.active) stopRecording(); else startRecording();
+  });
+  $('#recToDict').addEventListener('click', () => {
+    if (rec.active && recMode === 'both') switchToDictation(); else setRecMode('dictation', { toast: true });
   });
   $('#fabInfo').addEventListener('click', () => {
     if (rec.active) { toast('녹음을 먼저 정지해 주세요'); return; }
@@ -1211,6 +1398,8 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     renderAll();
     setFab(false);
     updateNotifRow();
+    syncModeChips();
+    syncRecBarExtra();
 
     document.addEventListener('pointerdown', () => { ensureAudioCtx(); }, { once: true });
 
@@ -1224,6 +1413,14 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     setTimeout(checkAlarms, 1200);
 
     if ('serviceWorker' in navigator) {
+      // 새 서비스워커가 제어를 가져오면(버전 갱신) 한 번만 새로고침해 폰 PWA가 바로 새 버전을 쓰게 한다.
+      const hadController = !!navigator.serviceWorker.controller;
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || swReloaded) return;
+        swReloaded = true;
+        location.reload();
+      });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(() => { });
       });
@@ -1232,7 +1429,11 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
   boot();
 
   // test hooks (no effect on normal use)
-  window.__pbp = { state: state, render: renderAll, iso: isoOf, saveAll: function () { saveSchedules(); saveMemos(); }, checkAlarms: checkAlarms };
+  window.__pbp = {
+    state: state, render: renderAll, iso: isoOf, saveAll: function () { saveSchedules(); saveMemos(); }, checkAlarms: checkAlarms,
+    rec: rec, dict: dict, mode: function () { return recMode; }, setMode: setRecMode,
+    startRecording: startRecording, stopRecording: stopRecording
+  };
 })();
 </script>
 </body>

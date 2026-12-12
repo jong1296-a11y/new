@@ -1,5 +1,6 @@
 /* 핑크 보이스 플래너 - offline cache */
-const CACHE = 'pbp-cache-v1';
+/* v2: 안드로이드 받아쓰기 수정본 (받아쓰기만 모드 / 말로 받아쓰기 버튼) 배포용 캐시 갱신 */
+const CACHE = 'pbp-cache-v2';
 const ASSETS = [
   './',
   './index.html',
