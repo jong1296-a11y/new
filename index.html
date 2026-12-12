@@ -995,7 +995,7 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
     b.classList.toggle('recording', recording);
     b.innerHTML = recording ? SVG_STOP : SVG_MIC;
     b.setAttribute('aria-label', recording ? '녹음 정지' : '음성 메모 녹음');
-    $('#fabTxt').textContent = recording ? '녹음 중 · 눌러서 정지' : '눌러서 음성 메모 시작';
+    $('#fabTxt').textContent = recording ? (rec.mr ? '녹음 중 · 눌러서 정지' : '받아쓰는 중 · 눌러서 정지') : '눌러서 음성 메모 시작';
     $('#fabSub').textContent = recording
       ? (rec.mr ? (rec.srOk ? '실시간 받아쓰기 중…' : '녹음 중…') : '실시간 받아쓰기 중…')
       : '자동 받아쓰기 · 알람 · 일정 저장';
