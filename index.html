@@ -1422,7 +1422,10 @@ textarea.inp { resize: none; min-height: 72px; line-height: 1.5; font-weight: 40
         location.reload();
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => { });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+          // 새 버전이 있으면 바로 확인한다 (브라우저의 업데이트 확인 제한을 건너뛰고 폰 PWA가 빨리 받도록)
+          reg.update().catch(() => { });
+        }).catch(() => { });
       });
     }
   }
