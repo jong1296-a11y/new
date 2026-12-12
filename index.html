@@ -23,7 +23,53 @@ html, body { height: 100%; }
 body { background: #FFF5F8; color: #362229; overflow: hidden; font-size: 16px; }
 button { font-family: inherit; }
 
-.app { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; padding: 22px 18px 122px; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+.app { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; padding: calc(78px + env(safe-area-inset-top)) 18px 122px; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+
+/* ---------- top page tabs (플래너 | 공간 메모실) ---------- */
+.tabbar { position: fixed; left: 14px; right: 14px; top: calc(14px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: stretch; justify-content: space-between; gap: 2px; background: rgba(255,255,255,0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1.5px solid #FADCE6; border-radius: 20px; padding: 6px 8px; box-shadow: 0 6px 20px rgba(236,94,139,0.16); }
+.tab-btn { flex: 1 1 0; min-width: 0; border: 0; background: transparent; text-align: center; padding: 8px 6px; border-radius: 14px; font-size: 15px; font-weight: 800; color: #8C6372; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; line-height: 1.25; }
+.tab-btn .tt { overflow: hidden; text-overflow: ellipsis; }
+.tab-btn.active { background: #EC5E8B; color: #FFF; box-shadow: 0 3px 10px rgba(236,94,139,0.3); }
+
+/* ---------- 공간 메모실 (1번 · 벚꽃 핑크 가든 라운지) ---------- */
+.lounge { position: fixed; inset: 0; overflow: hidden; background: #FFF1F5; display: none; }
+body.on-lounge .lounge { display: block; }
+body.on-lounge .app, body.on-lounge .fab-bar { display: none; }
+.lounge-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.lounge-pin { position: absolute; transform: translate(-50%,-50%); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.2px; white-space: nowrap; color: #EC5E8B; background: rgba(255,255,255,0.94); border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 6px 18px rgba(54,34,41,0.18); cursor: pointer; z-index: 3; }
+.lounge-pin.solid { background: rgba(236,94,139,0.95); color: #FFFFFF; }
+.lounge-pin:active { transform: translate(-50%,-50%) scale(0.96); }
+.lounge-pin .em { font-size: 15px; line-height: 1; }
+.lounge-hint { position: absolute; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 3; background: rgba(255,255,255,0.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1.5px solid #FADCE6; border-radius: 22px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(236,94,139,0.18); }
+.lounge-hint .h-txt { font-size: 15px; font-weight: 800; color: #362229; line-height: 1.3; word-break: keep-all; }
+.lounge-hint .h-sub { font-size: 13px; font-weight: 700; color: #8C6372; margin-top: 2px; line-height: 1.35; word-break: keep-all; }
+.lounge-badge { flex: 0 0 auto; background: #FFF0F5; color: #EC5E8B; border: 1.5px solid #FADCE6; padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- 메모실 시트 공통 목록 ---------- */
+.ls-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.ls-item { background: #FFF9FB; border: 1.5px solid #FADCE6; border-radius: 16px; padding: 12px 13px; }
+.ls-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ls-title { flex: 1; min-width: 0; font-family: inherit; font-size: 17px; font-weight: 800; color: #362229; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; word-break: keep-all; line-height: 1.35; }
+.ls-meta { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: #A67E8C; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.ls-body { font-size: 15.5px; color: #755862; line-height: 1.5; margin-top: 6px; word-break: keep-all; }
+.ls-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.ls-empty { text-align: center; padding: 18px 10px 20px; font-size: 15.5px; font-weight: 800; color: #A67E8C; line-height: 1.55; }
+.ls-empty .emo { font-size: 28px; display: block; margin-bottom: 6px; }
+.ls-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 800; color: #8A5B6B; margin: 6px 0 9px; }
+.ls-sec em { font-style: normal; font-size: 13.5px; font-weight: 800; color: #B84A6E; background: #FFE6EE; border-radius: 99px; padding: 3px 10px; }
+.btn-row2 { display: flex; gap: 10px; margin-bottom: 14px; }
+.btn-row2 > button { flex: 1; min-width: 0; }
+.ls-item .sched-check { width: 26px; height: 26px; flex: 0 0 26px; margin-right: 0; }
+.ls-item .sched-check svg { width: 14px; height: 14px; }
+.ls-del { background: #FFF0F5; border: 0; border-radius: 99px; color: #C9406B; font-family: inherit; font-size: 14px; font-weight: 800; padding: 7px 13px; cursor: pointer; flex: 0 0 auto; }
+.rec-stop { background: #EC5E8B; color: #fff; border: 0; border-radius: 99px; font-family: inherit; font-size: 13px; font-weight: 800; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+
+/* ---------- 집중 타이머 ---------- */
+.ft-card { text-align: center; background: #FFF0F5; border: 1.5px solid #FADCE6; border-radius: 22px; padding: 18px 14px 16px; margin-bottom: 14px; }
+.ft-time { font-size: 46px; font-weight: 800; color: #C9406B; line-height: 1.08; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.ft-state { font-size: 15px; font-weight: 800; color: #8A5B6B; margin-top: 8px; line-height: 1.35; }
+.ft-card.done { background: #FFE6EE; }
+.ft-card.done .ft-time { color: #B22E59; }
 
 /* ---------- header (mockup) ---------- */
 .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -188,6 +234,26 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
 </head>
 <body>
 
+<div class="tabbar" role="tablist" aria-label="화면 전환">
+  <button class="tab-btn active" id="tabPlanner" data-page="planner" role="tab" aria-selected="true" aria-controls="app"><span class="em">📅</span><span class="tt">플래너</span></button>
+  <button class="tab-btn" id="tabLounge" data-page="lounge" role="tab" aria-selected="false" aria-controls="lounge"><span class="em">🏡</span><span class="tt">공간 메모실</span></button>
+</div>
+
+<div class="lounge" id="lounge" aria-label="공간 메모실">
+  <img class="lounge-bg" src="assets/lounge-bg-1.jpg" alt="" aria-hidden="true" decoding="async">
+  <button class="lounge-pin" id="pinMemo" style="top:27%;left:25%" aria-haspopup="dialog"><span class="em">📝</span>내 메모</button>
+  <button class="lounge-pin" id="pinArchive" style="top:22%;left:74%" aria-haspopup="dialog"><span class="em">📁</span>보관함</button>
+  <button class="lounge-pin solid" id="pinTimer" style="top:48%;left:50%" aria-haspopup="dialog"><span class="em">⏱</span>집중 타이머</button>
+  <button class="lounge-pin" id="pinToday" style="top:68%;left:25%" aria-haspopup="dialog"><span class="em">📅</span>오늘 일정</button>
+  <div class="lounge-hint">
+    <div>
+      <div class="h-txt">가고 싶은 구역을 눌러 보세요</div>
+      <div class="h-sub">메모·보관함·일정·타이머 바로 열기</div>
+    </div>
+    <div class="lounge-badge" id="loungeBadge">오늘 0건</div>
+  </div>
+</div>
+
 <div class="app" id="app">
   <div class="header">
     <div class="title-wrap">
@@ -225,7 +291,7 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
     <span id="recTime">00:00</span>
     <span class="rec-note" id="recNote">받아쓰는 중</span>
     <span class="rec-spacer"></span>
-    <span class="rec-note">눌러서 정지</span>
+    <button class="rec-stop" id="recStop" type="button">⏹ 눌러서 정지</button>
   </div>
   <div class="rec-text" id="recText">말씀하시면 글로 적어 드려요…</div>
   <div class="rec-extra" id="recExtra" hidden><button class="chip" id="recToDict" type="button">🎤 받아쓰기만으로 전환</button></div>
@@ -487,7 +553,7 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
         '</article>';
     }).join('');
   }
-  function renderAll() { renderHeader(); renderWeek(); renderSchedules(); renderMemos(); }
+  function renderAll() { renderHeader(); renderWeek(); renderSchedules(); renderMemos(); renderLounge(); }
 
   /* ================= week navigation ================= */
   function selectDate(dateStr, opts) {
@@ -688,9 +754,10 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
       const total = (m && m.duration) || player.audio.duration || 0;
       btn.innerHTML = SVG_PAUSE + '<span>' + fmtDur(player.audio.currentTime) + ' / ' + fmtDur(total) + '</span>';
     }
+    if (typeof syncSheetPlay === 'function') syncSheetPlay();
   });
-  player.audio.addEventListener('ended', () => { const id = player.id; player.id = null; renderMemos(); });
-  player.audio.addEventListener('pause', () => { renderMemos(); });
+  player.audio.addEventListener('ended', () => { const id = player.id; player.id = null; renderMemos(); if (typeof syncSheetPlay === 'function') syncSheetPlay(); });
+  player.audio.addEventListener('pause', () => { renderMemos(); if (typeof syncSheetPlay === 'function') syncSheetPlay(); });
 
   function releaseAudio() {
     if (player.url) { try { URL.revokeObjectURL(player.url); } catch (e) { } player.url = null; }
@@ -1399,15 +1466,349 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
     closeAlarm();
   });
 
+  /* ================= pages: 플래너 / 공간 메모실 ================= */
+  let page = 'planner';
+
+  function todayCounts() {
+    const t = todayISO();
+    return {
+      memos: state.memos.filter(m => m.date === t).length,
+      scheds: state.schedules.filter(s => s.date === t).length
+    };
+  }
+  function renderLounge() {
+    const b = $('#loungeBadge');
+    if (!b) return;
+    const c = todayCounts();
+    b.textContent = '오늘 ' + (c.memos + c.scheds) + '건';
+  }
+  function setPage(p) {
+    page = p === 'lounge' ? 'lounge' : 'planner';
+    document.body.classList.toggle('on-lounge', page === 'lounge');
+    $$('.tab-btn').forEach(b => {
+      const on = b.dataset.page === page;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (page === 'lounge') renderLounge(); else renderAll();
+    const a = $('#app');
+    if (a) a.scrollTop = 0;
+  }
+  $('#tabPlanner').addEventListener('click', () => { setPage('planner'); haptic(8); });
+  $('#tabLounge').addEventListener('click', () => { setPage('lounge'); haptic(8); });
+  $('#pinMemo').addEventListener('click', () => { haptic(10); openMemoListSheet(); });
+  $('#pinArchive').addEventListener('click', () => { haptic(10); openArchiveSheet(); });
+  $('#pinTimer').addEventListener('click', () => { haptic(10); openFocusSheet(); });
+  $('#pinToday').addEventListener('click', () => { haptic(10); openTodaySheet(); });
+
+  /* ---------- 메모실 시트 도우미 ---------- */
+  function lsEmpty(emo, line) { return '<div class="ls-empty"><span class="emo">' + emo + '</span>' + line + '</div>'; }
+  function shortDate(iso) { const d = dateOf(iso); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function memoWhen(m) {
+    const diff = dayDiff(m.date, todayISO());
+    if (diff === 0) return '오늘';
+    if (diff === 1) return '내일';
+    if (diff === -1) return '어제';
+    return shortDate(m.date);
+  }
+  function playPillHTML(m, attr) {
+    const hasAudio = m.hasAudio !== false && m.duration > 0;
+    if (!hasAudio) return '<span class="play-pill txt">' + SVG_NOTE + ' 글 메모</span>';
+    const playing = player.id === m.id && !player.audio.paused;
+    return '<button class="play-pill' + (playing ? ' playing' : '') + '" ' + attr + '="' + m.id + '">' +
+      (playing ? SVG_PAUSE : SVG_PLAY) + '<span>' +
+      (playing ? fmtDur(player.audio.currentTime) + ' / ' + fmtDur(m.duration) : fmtDur(m.duration) + ' 재생') +
+      '</span></button>';
+  }
+  function syncSheetPlay() {
+    $$('[data-ls-play]').forEach(b => {
+      const id = b.dataset.lsPlay;
+      const m = state.memos.find(x => x.id === id);
+      if (!m) return;
+      const playing = player.id === id && !player.audio.paused;
+      b.classList.toggle('playing', playing);
+      b.innerHTML = (playing ? SVG_PAUSE : SVG_PLAY) + '<span>' +
+        (playing ? fmtDur(player.audio.currentTime) + ' / ' + fmtDur(m.duration) : fmtDur(m.duration) + ' 재생') + '</span>';
+    });
+  }
+  function refreshListSheet() {
+    const el = $('#sheet');
+    const sc = el ? el.scrollTop : 0;
+    if (sheetKind === 'archive') openArchiveSheet();
+    else if (sheetKind === 'today') openTodaySheet();
+    else if (sheetKind === 'memoList') openMemoListSheet();
+    if (el) el.scrollTop = sc;
+  }
+
+  /* ---------- 📝 내 메모 ---------- */
+  function openMemoListSheet() {
+    const list = state.memos.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const rows = list.length ? list.map(m => {
+      return '<div class="ls-item">' +
+        '<div class="ls-top">' +
+        '<button class="ls-title" data-ls-memo="' + m.id + '">' + esc(m.title || '메모') + '</button>' +
+        '<span class="ls-meta">' + esc(memoWhen(m)) + '</span>' +
+        '</div>' +
+        (m.text ? '<div class="ls-body">' + esc(m.text) + '</div>' : '') +
+        '<div class="ls-foot">' + playPillHTML(m, 'data-ls-play') +
+        (m.alarmAt ? '<span class="m-bell">' + SVG_BELL + ' ' + esc(alarmLabel(m.alarmAt)) + '</span>'
+          : '<span class="cal-link">' + esc(agoStr(m.createdAt || Date.now())) + '</span>') +
+        '</div></div>';
+    }).join('') : lsEmpty('📝', '아직 메모가 없어요<br>아래 버튼으로 첫 메모를 남겨 보세요');
+
+    openSheet(
+      '<div class="sheet-head"><h2>📝 내 메모</h2><button class="sheet-x" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="sheet-note">전체 ' + list.length + '개 · 메모를 누르면 고칠 수 있어요</div>' +
+      '<div class="btn-row2">' +
+      '<button class="btn-ghost" id="ls-text" type="button">✏️ 새 글 메모</button>' +
+      '<button class="btn-primary" id="ls-voice" type="button">🎤 새 음성 메모</button>' +
+      '</div>' +
+      '<div class="ls-list">' + rows + '</div>', 'memoList'
+    );
+    $('#ls-text').addEventListener('click', () => {
+      openMemoSheet({ draft: { date: todayISO(), text: '', duration: 0 } });
+    });
+    $('#ls-voice').addEventListener('click', () => {
+      if (rec.active) { toast('이미 녹음 중이에요. 위쪽 정지 버튼을 눌러 주세요'); return; }
+      closeSheet();
+      setTimeout(() => startRecording(), 140);
+    });
+  }
+
+  /* ---------- 📁 보관함 ---------- */
+  function openArchiveSheet() {
+    const today = todayISO();
+    const doneList = state.schedules.filter(s => s.done)
+      .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+    const pastMemos = state.memos.filter(m => m.date < today)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+
+    let html = '<div class="sheet-head"><h2>📁 보관함</h2><button class="sheet-x" data-close aria-label="닫기">✕</button></div>';
+    html += '<div class="ls-sec"><span>✅ 끝낸 일정</span><em>' + doneList.length + '개</em></div>';
+    html += doneList.length ? '<div class="ls-list">' + doneList.map(s => {
+      return '<div class="ls-item">' +
+        '<div class="ls-top" style="align-items:center;">' +
+        '<button class="sched-check on" data-ls-check="' + s.id + '" aria-label="완료 해제">' + SVG_CHECK + '</button>' +
+        '<button class="ls-title" data-ls-edit="' + s.id + '">' + esc(s.title) + '</button>' +
+        '<button class="ls-del" data-ls-del-sched="' + s.id + '">삭제</button>' +
+        '</div>' +
+        '<div class="ls-meta" style="margin-top:7px;padding-left:29px;">' + esc(shortDate(s.date)) + (s.time ? ' · ' + esc(s.time) : ' · 종일') + ' 완료</div>' +
+        '</div>';
+    }).join('') + '</div>' : lsEmpty('✅', '끝낸 일정이 아직 없어요');
+
+    html += '<div class="ls-sec"><span>🗓 지난 날짜 메모</span><em>' + pastMemos.length + '개</em></div>';
+    html += pastMemos.length ? '<div class="ls-list">' + pastMemos.map(m => {
+      return '<div class="ls-item">' +
+        '<div class="ls-top">' +
+        '<button class="ls-title" data-ls-memo="' + m.id + '">' + esc(m.title || '메모') + '</button>' +
+        '<span class="ls-meta">' + esc(memoWhen(m)) + '</span>' +
+        '</div>' +
+        (m.text ? '<div class="ls-body">' + esc(m.text) + '</div>' : '') +
+        '<div class="ls-foot">' + playPillHTML(m, 'data-ls-play') +
+        '<button class="ls-del" data-ls-del-memo="' + m.id + '">삭제</button></div>' +
+        '</div>';
+    }).join('') + '</div>' : lsEmpty('🗓', '지난 날짜 메모가 없어요');
+
+    openSheet(html, 'archive');
+  }
+
+  /* ---------- 📅 오늘 일정 ---------- */
+  function openTodaySheet() {
+    const today = todayISO();
+    const list = schedulesOn(today);
+    const doneN = list.filter(s => s.done).length;
+    let html = '<div class="sheet-head"><h2>📅 오늘 일정</h2><button class="sheet-x" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="sheet-note">' + shortDate(today) + ' · ' + list.length + '건' + (list.length ? ' (끝낸 일정 ' + doneN + '건)' : '') + '</div>';
+    html += list.length ? '<div class="ls-list">' + list.map(s => {
+      return '<div class="ls-item">' +
+        '<div class="ls-top" style="align-items:center;">' +
+        '<button class="sched-check' + (s.done ? ' on' : '') + '" data-ls-check="' + s.id + '" aria-label="완료 표시">' + SVG_CHECK + '</button>' +
+        '<span class="sched-time' + (s.time ? '' : ' all-day') + '" style="margin:0 2px;">' + (s.time ? esc(s.time) : '종일') + '</span>' +
+        '<button class="ls-title" data-ls-edit="' + s.id + '"' + (s.done ? ' style="color:#B79FA9;text-decoration:line-through;"' : '') + '>' + esc(s.title) + '</button>' +
+        '</div>' +
+        (s.memo ? '<div class="ls-body">' + esc(s.memo) + '</div>' : '') +
+        '</div>';
+    }).join('') + '</div>' : lsEmpty('🌷', '오늘은 일정이 없어요<br>아래에서 하나 넣어 보세요');
+    html += '<button class="btn-line" id="td-add" type="button">＋ 일정 추가</button>';
+
+    openSheet(html, 'today');
+    const add = $('#td-add');
+    if (add) add.addEventListener('click', () => openScheduleSheet(null, { date: todayISO() }));
+  }
+
+  /* ---------- ⏱ 집중 타이머 ---------- */
+  const LS_FOCUS = 'pbp.focus.v1';
+  const focus = { total: 25 * 60, remain: 25 * 60, running: false, endAt: 0, done: false };
+
+  function focusSave() {
+    try { localStorage.setItem(LS_FOCUS, JSON.stringify({ total: focus.total, remain: focus.remain, running: focus.running, endAt: focus.endAt })); } catch (e) { }
+  }
+  function focusLoad() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LS_FOCUS));
+      if (!v || typeof v !== 'object') return;
+      focus.total = Math.max(1, Math.round(Number(v.total) || 1500));
+      focus.remain = Math.max(0, Math.round(Number(v.remain) || 0));
+      focus.running = !!v.running;
+      focus.endAt = Number(v.endAt) || 0;
+      if (focus.running) {
+        const left = Math.round((focus.endAt - Date.now()) / 1000);
+        if (left > 0) focus.remain = left;
+        else { focus.running = false; focus.remain = 0; focus.done = true; }
+      }
+    } catch (e) { }
+  }
+  function focusLeft() { return focus.running ? Math.max(0, Math.round((focus.endAt - Date.now()) / 1000)) : focus.remain; }
+  function focusRender() {
+    const t = $('#ft-time');
+    if (t) t.textContent = fmtDur(focusLeft());
+    const st = $('#ft-state');
+    if (st) st.textContent = focus.running ? '집중하는 중… 끝나면 알려드릴게요'
+      : (focus.done ? '다 됐어요! 잠깐 쉬어 가세요' : '준비됐어요. 시작을 눌러 주세요');
+    const tg = $('#ft-toggle');
+    if (tg) tg.textContent = focus.running ? '⏸ 일시정지' : '▶ 시작';
+    const card = $('.ft-card');
+    if (card) card.classList.toggle('done', !!focus.done && !focus.running);
+    $$('#ft-presets [data-min]').forEach(b => {
+      b.classList.toggle('sel', !focus.running && !focus.done && Math.round(focus.remain) === Number(b.dataset.min) * 60);
+    });
+  }
+  function focusStart(seconds) {
+    const sec = Math.max(1, Math.round(seconds || focus.total || 1500));
+    focus.total = sec;
+    focus.remain = sec;
+    focus.running = true;
+    focus.done = false;
+    focus.endAt = Date.now() + sec * 1000;
+    focusSave();
+    focusRender();
+  }
+  function focusPause() {
+    if (!focus.running) return;
+    focus.remain = focusLeft();
+    focus.running = false;
+    focusSave();
+    focusRender();
+  }
+  function focusReset() {
+    focus.running = false;
+    focus.done = false;
+    focus.remain = focus.total;
+    focusSave();
+    focusRender();
+  }
+  function focusFinish() {
+    focus.running = false;
+    focus.remain = 0;
+    focus.done = true;
+    focusSave();
+    focusRender();
+    chime();
+    haptic([120, 80, 120]);
+    toast('⏱ 집중 시간이 끝났어요! 잠깐 쉬어 가세요');
+  }
+  function focusTick() {
+    if (focus.running) {
+      const left = Math.round((focus.endAt - Date.now()) / 1000);
+      if (left <= 0) { focusFinish(); return; }
+      focus.remain = left;
+    }
+    focusRender();
+  }
+
+  function openFocusSheet() {
+    openSheet(
+      '<div class="sheet-head"><h2>⏱ 집중 타이머</h2><button class="sheet-x" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="ft-card"><div class="ft-time" id="ft-time">' + fmtDur(focusLeft()) + '</div><div class="ft-state" id="ft-state"></div></div>' +
+      '<div class="chips" id="ft-presets" style="justify-content:center;margin-bottom:14px;">' +
+      [15, 25, 45].map(m => '<button class="chip" data-min="' + m + '" type="button">' + m + '분</button>').join('') +
+      '</div>' +
+      '<div class="btn-row2"><button class="btn-ghost" id="ft-reset" type="button">↺ 초기화</button><button class="btn-primary" id="ft-toggle" type="button">▶ 시작</button></div>' +
+      '<div class="sheet-note">끝나면 알림음이 울려요. 창을 닫아도 타이머는 계속돼요.</div>', 'focus'
+    );
+    $('#ft-presets').addEventListener('click', e => {
+      const b = e.target.closest('[data-min]');
+      if (!b) return;
+      focus.running = false;
+      focus.done = false;
+      focus.total = Number(b.dataset.min) * 60;
+      focus.remain = focus.total;
+      focusSave();
+      focusRender();
+    });
+    $('#ft-toggle').addEventListener('click', () => {
+      if (focus.running) focusPause();
+      else focusStart(focus.remain > 0 ? focus.remain : focus.total);
+    });
+    $('#ft-reset').addEventListener('click', () => { focusReset(); });
+    focusRender();
+  }
+
+  /* ---------- 메모실 시트 안 클릭(목록·완료·삭제) ---------- */
+  $('#sheet').addEventListener('click', e => {
+    const play = e.target.closest('[data-ls-play]');
+    if (play) { togglePlay(play.dataset.lsPlay); return; }
+    const memo = e.target.closest('[data-ls-memo]');
+    if (memo) { openMemoSheet({ id: memo.dataset.lsMemo }); return; }
+    const check = e.target.closest('[data-ls-check]');
+    if (check) {
+      const s = state.schedules.find(x => x.id === check.dataset.lsCheck);
+      if (s) {
+        s.done = !s.done;
+        if (!s.done) s.firedAt = null;
+        saveSchedules();
+        renderSchedules();
+        renderLounge();
+        haptic(10);
+        refreshListSheet();
+        toast(s.done ? '일정을 끝냈어요. 보관함에 모아 뒀어요' : '완료를 풀었어요');
+      }
+      return;
+    }
+    const edit = e.target.closest('[data-ls-edit]');
+    if (edit) { openScheduleSheet(edit.dataset.lsEdit); return; }
+    const delSched = e.target.closest('[data-ls-del-sched]');
+    if (delSched) {
+      const id = delSched.dataset.lsDelSched;
+      state.schedules = state.schedules.filter(x => x.id !== id);
+      state.memos.forEach(m => { if (m.scheduleId === id) m.scheduleId = null; });
+      saveSchedules(); saveMemos();
+      renderSchedules(); renderLounge();
+      refreshListSheet();
+      toast('일정을 지웠어요');
+      return;
+    }
+    const delMemo = e.target.closest('[data-ls-del-memo]');
+    if (delMemo) {
+      const id = delMemo.dataset.lsDelMemo;
+      const m = state.memos.find(x => x.id === id);
+      if (!m) return Promise.resolve();
+      state.memos = state.memos.filter(x => x.id !== id);
+      if (m.scheduleId) state.schedules = state.schedules.filter(s => s.id !== m.scheduleId);
+      return delClip(id).then(() => {
+        saveMemos(); saveSchedules();
+        renderAll();
+        refreshListSheet();
+        toast('메모를 지웠어요');
+      });
+    }
+  });
+
+  $('#recStop').addEventListener('click', () => { if (rec.active) stopRecording(); });
+
   /* ================= boot ================= */
   function boot() {
     loadAll();
     silenceStale();
+    focusLoad();
     renderAll();
     setFab(false);
     updateNotifRow();
     syncModeChips();
     syncRecBarExtra();
+    setPage('planner');
+    focusRender();
+    setInterval(() => { if (focus.running || $('#ft-time')) focusTick(); }, 500);
 
     document.addEventListener('pointerdown', () => { ensureAudioCtx(); }, { once: true });
 
@@ -1443,7 +1844,11 @@ textarea.inp { resize: none; min-height: 96px; line-height: 1.55; font-weight: 4
   window.__pbp = {
     state: state, render: renderAll, iso: isoOf, saveAll: function () { saveSchedules(); saveMemos(); }, checkAlarms: checkAlarms,
     rec: rec, dict: dict, mode: function () { return recMode; }, setMode: setRecMode,
-    startRecording: startRecording, stopRecording: stopRecording
+    startRecording: startRecording, stopRecording: stopRecording,
+    page: function () { return page; }, setPage: setPage, renderLounge: renderLounge,
+    sheetKind: function () { return sheetKind; }, openMemoListSheet: openMemoListSheet,
+    openArchiveSheet: openArchiveSheet, openTodaySheet: openTodaySheet, openFocusSheet: openFocusSheet,
+    focus: focus, focusStart: focusStart, focusPause: focusPause, focusReset: focusReset, focusLeft: focusLeft
   };
 })();
 </script>

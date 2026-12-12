@@ -1,10 +1,11 @@
 /* 핑크 보이스 플래너 - offline cache */
-/* v3: 노안 대응 큰 글씨 개편 배포용 캐시 갱신 */
-const CACHE = 'pbp-cache-v3';
+/* v4: 공간 메모실(2페이지) 추가 — 라운지 배경 이미지 프리캐시 */
+const CACHE = 'pbp-cache-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './assets/lounge-bg-1.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-180.png',
